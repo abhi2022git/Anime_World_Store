@@ -1,0 +1,12 @@
+<section class="section section-wide band fade-up">
+  <div class="container band-inner">
+    <div>
+      <h3>Get new drops first</h3>
+      <p class="muted">Sign up for weekly updates on restocks & exclusive merch.</p>
+    </div>
+    <form class="newsletter" onsubmit="event.preventDefault(); window.dispatchEvent(new CustomEvent('toast',{detail:{level:'success',text:'You’re on the list! 🎉'}})); this.reset();">
+      <input type="email" required placeholder="you@email.com" />
+      <button class="btn btn-primary">Subscribe</button>
+    </form>
+  </div>
+</section>

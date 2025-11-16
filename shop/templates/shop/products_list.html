@@ -1,0 +1,375 @@
+{% extends "shop/base.html" %}
+{% load static %}
+{% block title %}Products · AnimeStore{% endblock %}
+
+{% block content %}
+<section class="section fade-up">
+
+  <!-- 🔍 Filters -->
+  <div class="toolbar">
+    <form class="filters" action=".">
+      <input type="text" name="q" value="{{ q|default:'' }}" placeholder="Search products..." />
+      <select name="cat">
+        <option value="">All Categories</option>
+        {% for c in categories %}
+          <option value="{{ c.id }}" {% if cat|default:''|stringformat:'s' == c.id|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+      <button class="btn btn-primary" type="submit">Filter</button>
+    </form>
+  </div>
+
+  <!-- 🛍 Product Grid -->
+  <div class="grid">
+    {% for p in page_obj %}
+    <article class="card hover-lift fade-up">
+
+      <!-- 🖼 Image with wishlist + quick view -->
+      <div class="card-img">
+        <a href="{% url 'product_detail' p.id %}">
+          {% if p.image %}
+            <img src="{{ p.image.url }}" alt="{{ p.name }}" loading="lazy" />
+          {% else %}
+            <div class="no-img">No Image</div>
+          {% endif %}
+        </a>
+
+        <!-- ❤️ & 👁 floating buttons -->
+        <div class="card-top-actions">
+          <button class="wishlist-btn" type="button" aria-label="Add to wishlist" data-pid="{{ p.id }}">
+            <i class="fa-solid fa-heart"></i>
+          </button>
+          <button class="quick-btn"
+                  type="button"
+                  aria-label="Quick view"
+                  data-name="{{ p.name }}"
+                  data-price="{{ p.price }}"
+                  data-stock="{{ p.stock }}"
+                  data-image="{% if p.image %}{{ p.image.url }}{% endif %}"
+                  data-desc="{{ p.description|default:'No description available.' }}"
+                  data-addurl="{% url 'add_to_cart' p.id %}"
+                  data-detailurl="{% url 'product_detail' p.id %}">
+            <i class="fa-solid fa-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <h3 class="card-title">{{ p.name }}</h3>
+        <div class="card-price">₹{{ p.price }}</div>
+        <p class="muted small">In stock: {{ p.stock }}</p>
+      </div>
+
+      {% if p.stock %}
+      <div class="card-actions">
+        <div class="qty">
+          <button type="button" class="qty-btn qty-dec">−</button>
+          <input type="number" class="qty-input" min="1" max="{{ p.stock }}" value="1" />
+          <button type="button" class="qty-btn qty-inc">+</button>
+        </div>
+
+        <button type="button" class="btn btn-add" data-product-id="{{ p.id }}">🛒 Add to Cart</button>
+
+        <form method="post" action="{% url 'buy_now' p.id %}" class="buy-now-form">
+          {% csrf_token %}
+          <input type="hidden" name="quantity" class="buy-now-qty" value="1" />
+          <button type="submit" class="btn btn-buy">⚡ Buy Now</button>
+        </form>
+      </div>
+      {% else %}
+        <div class="card-actions">
+          <button class="btn btn-disabled" disabled>Out of Stock</button>
+        </div>
+      {% endif %}
+    </article>
+    {% empty %}
+      <p class="muted">No products found.</p>
+    {% endfor %}
+  </div>
+
+  <!-- 📄 Pagination -->
+  {% if page_obj.paginator.num_pages > 1 %}
+  <div class="pagination fade-up">
+    {% if page_obj.has_previous %}
+      <a class="btn" href="?page={{ page_obj.previous_page_number }}&q={{ q }}&cat={{ cat }}">« Prev</a>
+    {% endif %}
+    <span class="muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+      <a class="btn" href="?page={{ page_obj.next_page_number }}&q={{ q }}&cat={{ cat }}">Next »</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+
+<!-- Toast -->
+<div id="toast" class="toast-message"></div>
+
+<style>
+/* 🎨 General Layout */
+.section {
+  padding: 2rem;
+  color: #f0f0f0;
+}
+.toolbar { display: flex; justify-content: center; margin-bottom: 2rem; }
+.filters { display: flex; gap: 10px; }
+.filters input, .filters select {
+  background: #222; color: #fff; border: 1px solid #444;
+  padding: 0.6rem 1rem; border-radius: 8px;
+}
+.filters button {
+  background: #715aff; border: none; color: #fff;
+  border-radius: 8px; padding: 0.6rem 1.2rem; font-weight: 600;
+  transition: 0.3s;
+}
+.filters button:hover { background: #836fff; }
+
+/* 🧱 Grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.8rem;
+}
+
+/* 🖼 Card */
+.card {
+  background: #141414;
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+  display: flex;
+  flex-direction: column;
+  transition: all 0.3s ease;
+  position: relative;
+}
+.card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 10px 25px rgba(113,90,255,0.3);
+}
+.card-img {
+  position: relative;
+  width: 100%;
+  height: 280px;
+  overflow: hidden;
+}
+.card-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .5s;
+}
+.card:hover .card-img img { transform: scale(1.05); }
+.no-img {
+  background: #222;
+  color: #aaa;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+}
+
+/* ❤️ Wishlist & 👁 Quick View */
+.card-top-actions {
+  position: absolute;
+  top: 10px; right: 10px;
+  display: flex; gap: 8px;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: all 0.3s ease;
+  z-index: 3;
+}
+.card:hover .card-top-actions {
+  opacity: 1;
+  transform: translateY(0);
+}
+.card-top-actions button {
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(5px);
+  border: none;
+  color: #fff;
+  border-radius: 50%;
+  width: 34px; height: 34px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; cursor: pointer; transition: all 0.3s;
+}
+.card-top-actions button:hover {
+  background: #715aff;
+  transform: scale(1.1);
+}
+.wishlist-btn.wish-active { color: #ff6b81; }
+
+/* Info */
+.card-body {
+  padding: 1rem;
+  text-align: center;
+}
+.card-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+.card-price {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #a88cff;
+  margin-bottom: 0.4rem;
+}
+
+/* Buttons & Qty */
+.card-actions {
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+}
+.qty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+.qty-btn {
+  background: #2a2a2a; color: #fff; border: none;
+  border-radius: 6px; width: 32px; height: 32px;
+  font-size: 1.2rem; cursor: pointer; transition: 0.3s;
+}
+.qty-btn:hover { background: #444; }
+.qty-input {
+  width: 50px; text-align: center;
+  background: #1a1a1a; border: 1px solid #333;
+  color: #fff; border-radius: 6px; height: 32px;
+}
+.btn {
+  cursor: pointer; border: none; padding: 0.7rem 1.2rem;
+  border-radius: 8px; font-weight: 600; transition: 0.3s;
+}
+.btn-add {
+  background: linear-gradient(45deg, #715aff, #9a7fff);
+  color: white; width: 100%;
+}
+.btn-add:hover { background: linear-gradient(45deg, #8f73ff, #b09bff); }
+.btn-buy {
+  background: linear-gradient(45deg, #ffb84d, #ff9933);
+  color: black; width: 100%;
+}
+.btn-buy:hover { background: linear-gradient(45deg, #ff9933, #ff8000); }
+.btn-disabled { background: #333; color: #888; width: 100%; }
+
+/* ✅ Toast */
+.toast-message {
+  position: fixed; bottom: 1.5rem; right: 1.5rem;
+  background-color: #28a745; color: white;
+  padding: 10px 18px; border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+  opacity: 0; transform: translateY(20px);
+  transition: all 0.3s ease; z-index: 9999;
+}
+.toast-message.show { opacity: 1; transform: translateY(0); }
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  console.log("✅ Product page ready");
+
+  // --- Qty Buttons ---
+  document.querySelectorAll(".qty-btn").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const card = btn.closest(".card");
+      const input = card.querySelector(".qty-input");
+      const buyNowQty = card.querySelector(".buy-now-qty");
+      let val = parseInt(input.value) || 1;
+      const max = parseInt(input.max) || 99;
+      if (btn.classList.contains("qty-inc")) val = Math.min(max, val + 1);
+      else val = Math.max(1, val - 1);
+      input.value = val;
+      if (buyNowQty) buyNowQty.value = val;
+    });
+  });
+
+  // --- Manual input sync ---
+  document.querySelectorAll(".qty-input").forEach((input) => {
+    input.addEventListener("change", () => {
+      const val = Math.max(1, Math.min(parseInt(input.value || 1), parseInt(input.max || 99)));
+      input.value = val;
+      const buyNowQty = input.closest(".card").querySelector(".buy-now-qty");
+      if (buyNowQty) buyNowQty.value = val;
+    });
+  });
+
+  // --- AJAX Add to Cart ---
+  document.querySelectorAll(".btn-add").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const card = btn.closest(".card");
+      const productId = btn.dataset.productId;
+      const qty = card.querySelector(".qty-input").value;
+      try {
+        const res = await fetch("/ajax/add-to-cart/", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "X-CSRFToken": getCookie("csrftoken"),
+          },
+          body: `product_id=${productId}&quantity=${qty}`,
+        });
+        const data = await res.json();
+        if (data.success) {
+          toast("✅ " + data.message);
+          updateCartCount(data.cart_total);
+        } else toast("⚠️ " + (data.message || "Could not add to cart"));
+      } catch (err) {
+        console.error(err);
+        toast("❌ Error adding to cart");
+      }
+    });
+  });
+
+  // --- Wishlist (localStorage) ---
+  const KEY = 'animestore.wishlist';
+  const get = () => new Set(JSON.parse(localStorage.getItem(KEY) || '[]'));
+  const save = (set) => localStorage.setItem(KEY, JSON.stringify(Array.from(set)));
+  const current = get();
+  document.querySelectorAll('.wishlist-btn').forEach(btn => {
+    const id = btn.dataset.pid;
+    if (current.has(id)) btn.classList.add('wish-active');
+    btn.addEventListener('click', () => {
+      const s = get();
+      if (s.has(id)) { s.delete(id); btn.classList.remove('wish-active'); toast("💔 Removed from wishlist"); }
+      else { s.add(id); btn.classList.add('wish-active'); toast("❤️ Added to wishlist"); }
+      save(s);
+    });
+  });
+
+  // --- Helper: Toast ---
+  function toast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2000);
+  }
+
+  // --- Helper: Cart Count ---
+  function updateCartCount(count) {
+    const el = document.querySelector("#cart-count");
+    if (el) el.textContent = count;
+  }
+
+  // --- Helper: CSRF ---
+  function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie) {
+      const cookies = document.cookie.split(";");
+      for (let cookie of cookies) {
+        cookie = cookie.trim();
+        if (cookie.startsWith(name + "=")) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+});
+</script>
+{% endblock %}

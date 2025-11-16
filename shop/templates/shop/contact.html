@@ -1,0 +1,76 @@
+{% extends "shop/base.html" %}
+{% block title %}Contact{% endblock %}
+
+{% block content %}
+<section class="contact-hero fade-up">
+  <h2>Contact Us</h2>
+  <p class="muted">Questions, feedback, or a custom request? We’d love to hear from you.</p>
+</section>
+
+<section class="contact-layout fade-up">
+  <!-- Form -->
+  <form class="contact-card" method="post">
+    {% csrf_token %}
+    <div class="contact-grid">
+      <label class="fi">
+        <span>Name</span>
+        <div class="fi-input">
+          <i class="fa-solid fa-user"></i>
+          <input type="text" name="name" required placeholder="Your full name" />
+        </div>
+      </label>
+
+      <label class="fi">
+        <span>Email</span>
+        <div class="fi-input">
+          <i class="fa-solid fa-envelope"></i>
+          <input type="email" name="email" required placeholder="you@email.com" />
+        </div>
+      </label>
+    </div>
+
+    <label class="fi">
+      <span>Subject</span>
+      <div class="fi-input">
+        <i class="fa-solid fa-tag"></i>
+        <input type="text" name="subject" placeholder="What’s this about?" />
+      </div>
+    </label>
+
+    <label class="fi">
+      <span>Message</span>
+      <div class="fi-input area">
+        <i class="fa-solid fa-message"></i>
+        <textarea name="message" required placeholder="Tell us a bit more…"></textarea>
+      </div>
+    </label>
+
+    <div class="contact-actions">
+      <button class="btn btn-primary btn-lg" type="submit">Send message</button>
+      <span class="muted small">We usually reply within 24 hours.</span>
+    </div>
+  </form>
+
+  <!-- Side panel -->
+  <aside class="contact-side">
+    <div class="side-card">
+      <h3>Support</h3>
+      <p class="muted">Need order help or product advice? Our team is here for you.</p>
+      <ul class="contact-list">
+        <li><i class="fa-solid fa-headset"></i> Live support: 9am–6pm IST</li>
+        <li><i class="fa-solid fa-envelope-open-text"></i> support@animestore.dev</li>
+        <li><i class="fa-solid fa-location-dot"></i> Mumbai, IN</li>
+      </ul>
+    </div>
+
+    <div class="side-card mini">
+      <h4>Follow us</h4>
+      <div class="socials">
+        <a href="#" aria-label="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+        <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+        <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+      </div>
+    </div>
+  </aside>
+</section>
+{% endblock %}

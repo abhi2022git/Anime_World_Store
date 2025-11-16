@@ -1,0 +1,198 @@
+{% extends "shop/base.html" %}
+{% block title %}Home · AnimeStore{% endblock %}
+{% load static %}
+
+{% block pre_main %}
+<style>
+  /* ===== HERO SECTION ===== */
+  .hero {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 90vh;
+    overflow: hidden;
+    background: radial-gradient(circle at top, #1a1a2e, #0f0f1a);
+    color: #fff;
+    text-align: center;
+    padding: 2rem;
+  }
+
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 90vh;
+  overflow: hidden;
+  background: radial-gradient(circle at top, #1a1a2e, #0f0f1a);
+  color: #fff;
+  text-align: center;
+  padding: 2rem;
+}
+/* === STAR FIELD LAYER === */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.8) 70%, transparent 100%),
+    radial-gradient(1px 1px at 30% 80%, rgba(255,255,255,0.7) 70%, transparent 100%),
+    radial-gradient(2px 2px at 50% 40%, rgba(255,255,255,0.6) 70%, transparent 100%),
+    radial-gradient(1px 1px at 80% 60%, rgba(255,255,255,0.7) 70%, transparent 100%),
+    radial-gradient(1px 1px at 70% 90%, rgba(255,255,255,0.6) 70%, transparent 100%),
+    radial-gradient(2px 2px at 90% 10%, rgba(255,255,255,0.5) 70%, transparent 100%);
+  background-repeat: repeat;
+  background-size: 250px 250px;
+  animation: moveStars 120s linear infinite, twinkle 2.5s ease-in-out infinite alternate;
+  opacity: 0.6;
+  z-index: 1;
+}
+
+/* === NEBULA / GALAXY GLOW === */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 30% 40%, rgba(138,43,226,0.25), transparent 70%),
+    radial-gradient(circle at 70% 60%, rgba(255,102,196,0.2), transparent 70%),
+    radial-gradient(circle at 80% 20%, rgba(0,255,255,0.15), transparent 80%),
+    radial-gradient(circle at 50% 80%, rgba(255,255,255,0.05), transparent 70%);
+  background-repeat: no-repeat;
+  background-size: cover;
+  animation: floatGlow 60s ease-in-out infinite alternate;
+  mix-blend-mode: screen;
+  filter: blur(80px);
+  z-index: 0;
+}
+
+/* === ANIMATIONS === */
+@keyframes moveStars {
+  0% { background-position: 0 0; }
+  100% { background-position: 800px 800px; }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+
+@keyframes floatGlow {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-20px, 20px) scale(1.1); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+
+  .hero-content {
+    position: relative;
+    z-index: 10;
+    max-width: 700px;
+    animation: fadeInUp 1.5s ease-out forwards;
+  }
+
+  .hero-content img {
+    width: 350px;
+    height: 350px;
+    object-fit: cover;
+    border-radius: 50%;
+    margin-bottom: 1rem;
+    box-shadow: 0 0 25px rgba(255, 100, 200, 0.4);
+    animation: floatY 4s ease-in-out infinite;
+  }
+
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .hero-content h1 {
+    font-family: 'Poppins', sans-serif;
+    font-size: 2.8rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, #ff66c4, #8a2be2, #00ffff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: glow 3s ease-in-out infinite alternate;
+  }
+
+  @keyframes glow {
+    from { text-shadow: 0 0 10px rgba(255, 105, 180, 0.6); }
+    to { text-shadow: 0 0 20px rgba(138, 43, 226, 0.8); }
+  }
+
+  .hero-content p {
+    color: #ccc;
+    font-size: 1.2rem;
+    margin: 1rem auto 2rem;
+    max-width: 550px;
+    line-height: 1.6;
+    opacity: 0;
+    animation: fadeIn 2s 0.8s forwards;
+  }
+
+  .btn-primary.btn-lg {
+    background: linear-gradient(90deg, #ff66c4, #8a2be2);
+    border: none;
+    padding: 0.9rem 2.5rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    transition: all 0.3s ease;
+    border-radius: 50px;
+    box-shadow: 0 0 15px rgba(255, 102, 196, 0.4);
+  }
+
+  .btn-primary.btn-lg:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 25px rgba(255, 102, 196, 0.7);
+  }
+
+  .btn-primary.btn-lg:active {
+    transform: scale(0.97);
+  }
+
+  /* Animation Effects */
+  @keyframes fadeInUp {
+    0% { transform: translateY(30px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+
+  @keyframes fadeIn {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+
+  /* Optional floating decorative shapes */
+  .hero::after {
+    content: "";
+    position: absolute;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(255, 102, 196, 0.25), transparent 70%);
+    top: -100px;
+    right: -100px;
+    filter: blur(60px);
+    animation: floatX 12s ease-in-out infinite alternate;
+  }
+
+  @keyframes floatX {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50px); }
+  }
+</style>
+
+<section class="hero">
+  <div class="hero-content">
+    <img src="{{ MEDIA_URL }}products_list/girl.jpg" alt="cosplay actor">
+    <h1>Collect the Things You Love</h1>
+    <p>Discover premium anime figures, cosplay, and exclusive merch — crafted for true fans.</p>
+    <a href="{% url 'product_list' %}" class="btn btn-primary btn-lg hover-float">Shop Now</a>
+  </div>
+</section>
+{% endblock %}
+
+{% block below_main %}
+  {% include "shop/partials/_features.html" %}
+  {% include "shop/partials/_testimonials.html" %}
+{% endblock %}

@@ -1,0 +1,341 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Checkout | Anime Store</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+  <style>
+    body {
+      background-color: #f5f6fa;
+      font-family: "Poppins", sans-serif;
+    }
+    .checkout-wrapper {
+      max-width: 1200px;
+      margin: 40px auto;
+    }
+    .checkout-header {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+    .checkout-header h2 {
+      font-weight: 700;
+      color: #333;
+    }
+    .form-section {
+      padding: 25px;
+      background: #fff;
+      border-radius: 10px;
+    }
+    .order-summary {
+      background: #fff;
+      border-radius: 10px;
+      padding: 25px;
+      height: 100%;
+    }
+    .summary-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #eee;
+      padding: 12px 0;
+    }
+    .summary-item img {
+      width: 70px;
+      height: 70px;
+      object-fit: cover;
+      border-radius: 8px;
+      box-shadow: 0 0 5px rgba(0,0,0,0.1);
+    }
+    .summary-item-details {
+      flex: 1;
+      margin-left: 10px;
+    }
+    .qty-control {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .qty-control button {
+      border: none;
+      background: #007bff;
+      color: #fff;
+      width: 26px;
+      height: 26px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .qty-control button:hover {
+      background: #0056d2;
+    }
+    .qty-control span {
+      min-width: 25px;
+      text-align: center;
+      font-weight: 500;
+    }
+    .payment-option {
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .payment-option.active {
+      border-color: #007bff;
+      background: #eaf3ff;
+    }
+    .pay-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 16px;
+      margin-top: 10px;
+    }
+    .btn-razorpay {
+      background: #007bff;
+    }
+    .btn-cod {
+      background: #28a745;
+    }
+    .btn-razorpay:hover { background: #0056d2; }
+    .btn-cod:hover { background: #218838; }
+    .total-box {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 15px;
+    }
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+    }
+    .price-row.total {
+      font-weight: 700;
+      border-top: 1px solid #ccc;
+      margin-top: 8px;
+      padding-top: 10px;
+      font-size: 18px;
+    }
+
+    .spinner-border-sm {
+    width: 1rem;
+    height: 1rem;
+    border-width: 2px;
+  }
+  </style>
+</head>
+<body>
+
+<div class="checkout-wrapper">
+  <div class="checkout-header">
+    <h2>🛍️ Checkout</h2>
+    <p class="text-muted">Review your order and complete the purchase</p>
+  </div>
+
+  <div class="row g-4">
+    <!-- LEFT SIDE -->
+    <div class="col-lg-7">
+      <div class="form-section">
+        <form method="POST" id="checkout-form">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Full Name</label>
+              <input type="text" name="full_name" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Email</label>
+              <input type="email" name="email" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Phone</label>
+              <input type="text" name="phone" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">City</label>
+              <input type="text" name="city" class="form-control" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Address</label>
+              <textarea name="address" class="form-control" rows="2" required></textarea>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Postal Code</label>
+              <input type="text" name="postal_code" class="form-control" required>
+            </div>
+          </div>
+
+          <h5 class="mt-4">💳 Payment Method</h5>
+          <div class="payment-option active" data-method="razorpay">
+            <span>💳 Pay Online (Razorpay)</span>
+            <input type="radio" name="payment_method" value="Razorpay" checked hidden>
+          </div>
+          <div class="payment-option" data-method="cod">
+            <span>💵 Cash on Delivery (COD)</span>
+            <input type="radio" name="payment_method" value="COD" hidden>
+          </div>
+
+          <button id="rzp-button1" type="button" class="pay-btn btn-razorpay">💳 Pay with Razorpay</button>
+          <button id="cod-button" type="submit" class="pay-btn btn-cod" style="display:none;">💵 Place COD Order</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <div class="col-lg-5">
+      <div class="order-summary">
+        <h5 class="mb-3">🛒 Order Summary</h5>
+
+        {% for item in cart %}
+        <div class="summary-item" data-id="{{ item.product.id }}" data-price="{{ item.product.price }}">
+          <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+          <div class="summary-item-details">
+            <strong>{{ item.product.name }}</strong><br>
+            <small class="text-muted">{{ item.product.category.name }}</small><br>
+            <div class="qty-control">
+              <button type="button" class="dec">−</button>
+              <span class="qty">{{ item.quantity }}</span>
+              <button type="button" class="inc">+</button>
+            </div>
+          </div>
+          <div class="item-total">₹{{ item.product.price|floatformat:2 }}</div>
+        </div>
+        {% endfor %}
+
+        <div class="total-box mt-3">
+          <div class="price-row"><span>Subtotal</span><span id="subtotal">₹{{ amount }}</span></div>
+          <div class="price-row"><span>Delivery</span><span id="delivery">₹40.00</span></div>
+          <div class="price-row"><span>Tax (5%)</span><span id="tax">₹{{ amount|floatformat:2|add:"0"|floatformat:2 }}</span></div>
+          <div class="price-row total"><span>Total</span><span id="grand-total">₹{{ amount|add:40|floatformat:2 }}</span></div>
+          <small class="text-muted">🚚 Estimated delivery in 3–5 business days</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Razorpay -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+  // --- Toggle between Razorpay & COD ---
+  document.querySelectorAll('.payment-option').forEach(option => {
+    option.addEventListener('click', function() {
+      document.querySelectorAll('.payment-option').forEach(o => o.classList.remove('active'));
+      this.classList.add('active');
+      const method = this.dataset.method;
+      document.getElementById('rzp-button1').style.display = method === 'razorpay' ? 'block' : 'none';
+      document.getElementById('cod-button').style.display = method === 'cod' ? 'block' : 'none';
+      this.querySelector('input').checked = true;
+    });
+  });
+
+  // --- Recalculate & update totals from server response ---
+  function recalcTotalsFromResponse(data) {
+    document.getElementById('subtotal').innerText = `₹${data.subtotal.toFixed(2)}`;
+    document.getElementById('tax').innerText = `₹${data.tax.toFixed(2)}`;
+    document.getElementById('grand-total').innerText = `₹${data.grand_total.toFixed(2)}`;
+  }
+
+  // --- Helper: Show SweetAlert Toast ---
+  function showToast(message, icon="success") {
+    Swal.fire({
+      toast: true,
+      position: 'top-end',
+      icon: icon,
+      title: message,
+      showConfirmButton: false,
+      timer: 1200,
+      timerProgressBar: true,
+      background: '#fff',
+    });
+  }
+
+  // --- Update quantity via AJAX (with loading state) ---
+  async function updateQuantity(itemEl, newQty) {
+    const productId = itemEl.dataset.id;
+    const qtyEl = itemEl.querySelector('.qty');
+
+    // Optional small loader
+    qtyEl.innerHTML = '<span class="spinner-border spinner-border-sm text-primary"></span>';
+
+    try {
+      const response = await fetch("{% url 'ajax_update_cart' %}", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": "{{ csrf_token }}",
+        },
+        body: JSON.stringify({ product_id: productId, quantity: newQty }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        // Restore quantity and update totals
+        qtyEl.innerText = newQty;
+        const price = parseFloat(itemEl.dataset.price);
+        itemEl.querySelector('.item-total').innerText = `₹${(price * newQty).toFixed(2)}`;
+        recalcTotalsFromResponse(data);
+        showToast("Cart updated successfully ✅", "success");
+      } else {
+        showToast(data.error || "Something went wrong", "error");
+      }
+    } catch (error) {
+      showToast("⚠️ Unable to update cart", "error");
+    }
+  }
+
+  // --- Increment & Decrement Buttons ---
+  document.querySelectorAll('.inc').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const itemEl = btn.closest('.summary-item');
+      const qtyEl = itemEl.querySelector('.qty');
+      const newQty = parseInt(qtyEl.innerText) + 1;
+      updateQuantity(itemEl, newQty);
+    });
+  });
+
+  document.querySelectorAll('.dec').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const itemEl = btn.closest('.summary-item');
+      const qtyEl = itemEl.querySelector('.qty');
+      const current = parseInt(qtyEl.innerText);
+      if (current > 1) updateQuantity(itemEl, current - 1);
+    });
+  });
+
+  // --- Razorpay Payment Integration ---
+  document.getElementById('rzp-button1').onclick = function(e){
+    e.preventDefault();
+    var options = {
+      "key": "{{ razorpay_key }}",
+      "amount": "{{ amount_paise }}",
+      "currency": "INR",
+      "name": "Anime Store",
+      "description": "Order Payment",
+      "image": "{% static 'images/logo.png' %}",
+      "order_id": "{{ razorpay_order_id }}",
+      "handler": function (response){
+        document.getElementById('checkout-form').action = "{% url 'payment_success' %}";
+        document.getElementById('checkout-form').submit();
+      },
+      "theme": {"color": "#2f60ff"}
+    };
+    var rzp1 = new Razorpay(options);
+    rzp1.open();
+  };
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+</body>
+</html>

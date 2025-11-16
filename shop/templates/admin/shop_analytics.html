@@ -1,0 +1,98 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid p-4">
+  <h2 class="mb-4">📈 Shop Analytics</h2>
+
+  <!-- STATS SUMMARY -->
+  <div class="row mb-4">
+    <div class="col-md-4">
+      <div class="card shadow-sm border-0 text-center" style="border-radius:12px;">
+        <div class="card-body">
+          <h5>Total Revenue</h5>
+          <h2 class="text-success">₹{{ total_revenue|floatformat:2 }}</h2>
+          <small class="text-muted">Calculated from all paid orders</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-8">
+      <div class="card shadow-sm border-0" style="border-radius:12px;">
+        <div class="card-body">
+          <h5 class="mb-3">🧾 Orders by Status</h5>
+          <canvas id="orderStatusChart" height="100"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP PRODUCTS -->
+  <div class="card shadow-sm border-0 mt-4" style="border-radius:12px;">
+    <div class="card-body">
+      <h5 class="mb-3">🏆 Top Selling Products</h5>
+      {% if top_products %}
+      <table class="table table-hover align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Product</th>
+            <th>Category</th>
+            <th>Total Orders</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for product in top_products %}
+          <tr>
+            <td>
+              {% if product.image %}
+              <img src="{{ product.image.url }}" width="50" height="50" class="rounded me-2" style="object-fit:cover;">
+              {% endif %}
+              <strong>{{ product.name }}</strong>
+            </td>
+            <td>{{ product.category.name }}</td>
+            <td><span class="badge bg-primary">{{ product.total_sales }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="text-muted">No products have been ordered yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const ctx = document.getElementById('orderStatusChart').getContext('2d');
+  const chartData = {
+    labels: [{% for s in orders_by_status %}'{{ s.status }}',{% endfor %}],
+    datasets: [{
+      label: 'Orders by Status',
+      data: [{% for s in orders_by_status %}{{ s.total }},{% endfor %}],
+      backgroundColor: [
+        '#ffc107', '#17a2b8', '#007bff', '#28a745', '#dc3545', '#6c757d'
+      ],
+      borderWidth: 1
+    }]
+  };
+
+  new Chart(ctx, {
+    type: 'pie',
+    data: chartData,
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          position: 'bottom',
+        },
+        title: {
+          display: true,
+          text: 'Order Status Breakdown'
+        }
+      }
+    }
+  });
+</script>
+{% endblock %}

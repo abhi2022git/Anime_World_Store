@@ -1,0 +1,90 @@
+{% extends "shop/base.html" %}
+{% block title %}Create Account · AnimeStore{% endblock %}
+
+{% block content %}
+<section class="auth-wrap fade-up">
+  <div class="card glass auth" style="max-width:620px;">
+    <header style="margin-bottom:12px">
+      <h1 style="margin:0">Create your account</h1>
+      <p class="muted" style="margin:6px 0 0">Join AnimeStore for faster checkout and order tracking.</p>
+    </header>
+
+    {% if form.non_field_errors %}
+      <div class="form-summary error">
+        {{ form.non_field_errors|join:", " }}
+      </div>
+    {% endif %}
+
+    <form id="register-form" method="post" novalidate>
+      {% csrf_token %}
+
+      <!-- Username -->
+      <div class="field floating {% if form.username.errors %}has-error{% endif %}">
+        <input id="id_username" name="{{ form.username.html_name }}" type="text"
+               value="{{ form.username.value|default_if_none:'' }}"
+               maxlength="{{ form.username.field.max_length }}"
+               placeholder=" "
+               autocomplete="username" required />
+        <label for="id_username">Username</label>
+        <button type="button" class="chip icon clear-input" aria-label="Clear"><span>×</span></button>
+        <div class="hint-row">
+          <span class="muted small counter" id="u-count">0/{{ form.username.field.max_length }}</span>
+        </div>
+        {% if form.username.errors %}
+          <div class="field-error">{{ form.username.errors|join:", " }}</div>
+        {% endif %}
+      </div>
+
+      <!-- Password -->
+      <div class="field floating {% if form.password1.errors %}has-error{% endif %}">
+        <input id="id_password1" name="{{ form.password1.html_name }}" type="password"
+               placeholder=" "
+               autocomplete="new-password" required />
+        <label for="id_password1">Password</label>
+        <button type="button" class="chip icon toggle-pass" data-target="id_password1" aria-label="Show password">
+          <i class="fa-solid fa-eye"></i>
+        </button>
+        <div class="pw-meter"><div id="pw-bar"></div></div>
+        <div class="hint-row" >
+          <span id="caps-hint" class="chip warn" hidden>Caps Lock is ON</span>
+          <span id="pw-label" class="muted small">Strength: —</span>
+        </div>
+
+        {% if form.password1.errors %}
+          <div class="field-error">{{ form.password1.errors|join:", " }}</div>
+        {% endif %}
+      </div>
+
+      <!-- Confirm -->
+      <div class="field floating {% if form.password2.errors %}has-error{% endif %}">
+        <input id="id_password2" name="{{ form.password2.html_name }}" type="password"
+               placeholder=" "
+               autocomplete="new-password" required />
+        <label for="id_password2">Confirm password</label>
+        <button type="button" class="chip icon toggle-pass" data-target="id_password2" aria-label="Show password">
+          <i class="fa-solid fa-eye"></i>
+        </button>
+        <div class="hint-row">
+          <span id="match-pill" class="chip muted">Type to confirm</span>
+        </div>
+        {% if form.password2.errors %}
+          <div class="field-error">{{ form.password2.errors|join:", " }}</div>
+        {% endif %}
+      </div>
+
+      <!-- Terms -->
+      <label class="agree">
+        <input id="agree" type="checkbox" />
+        <span class="muted">I agree to the <a class="link" href="#">Terms</a> and <a class="link" href="#">Privacy Policy</a>.</span>
+      </label>
+
+      <button id="submit-btn" class="btn btn-primary btn-lg" type="submit" style="width:100%;margin-top:10px" disabled>
+        Create Account
+      </button>
+      <p class="muted small" style="text-align:center;margin-top:10px;">
+        Already have an account? <a class="link" href="{% url 'login' %}">Login</a>
+      </p>
+    </form>
+  </div>
+</section>
+{% endblock %}

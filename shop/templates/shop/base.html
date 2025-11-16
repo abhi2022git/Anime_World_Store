@@ -1,0 +1,123 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ 
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+  <meta charset="UTF-8" />
+  <title>{% block title %}AnimeStore{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="{% static 'css/style.css' %}" rel="stylesheet" />
+  <script defer src="{% static 'js/app.js' %}"></script>
+
+</head>
+<body>
+  <!-- Toasts -->
+  <div id="toast-container"></div>
+
+  <!-- Nav -->
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="{% url 'home' %}">AnimeStore</a>
+
+      <!-- Theme Toggle -->
+      <label class="toggle">
+        <input id="theme-toggle" type="checkbox" />
+        <span></span>
+      </label>
+
+      <!-- Search -->
+      <form class="nav-search" action="{% url 'product_list' %}">
+        <input name="q" value="{{ q|default:'' }}" placeholder="Search figures, posters..." />
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i></button>
+      </form>
+
+      <!-- Links -->
+      <ul class="nav-links">
+        <li><a class="btn btn-secondary nav-btn" href="{% url 'home' %}">Home</a></li>
+        <li><a class="btn btn-secondary nav-btn" href="{% url 'product_list' %}">Products</a></li>
+        <li><a class="btn btn-secondary nav-btn" href="{% url 'cart_detail' %}">
+  <i class="fa-solid fa-cart-shopping"></i>
+  Cart (<span id="cart-count">{{ cart_total_items|default:0 }}</span>)
+</a></li>
+        <li><a class="btn btn-secondary nav-btn" href="{% url 'contact' %}">Contact</a></li>
+        {% if user.is_authenticated %}
+          <li><a class="btn btn-secondary nav-btn" href="{% url 'my_orders' %}">My Orders</a></li>
+     
+          <li><a class="btn btn-secondary nav-btn" href="{% url 'logout' %}">Logout</a></li>
+        {% else %}
+          <li><a class="btn btn-secondary nav-btn" href="{% url 'login' %}">Login</a></li>
+          <li><a class="btn btn-secondary nav-btn" href="{% url 'register' %}">Register</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </header>
+
+  <!-- Django messages -> JS toasts -->
+  <div id="django-messages" style="display:none;">
+    {% if messages %}
+      {% for message in messages %}
+        <div data-level="{{ message.tags|default:'info' }}" data-text="{{ message }}"></div>
+      {% endfor %}
+    {% endif %}
+  </div>
+
+  {% block pre_main %}{% endblock %}
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block below_main %}{% endblock %}
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div>
+        <h4 class="footer-title">AnimeStore</h4>
+        <p class="muted small">Curated anime goods, fabt shipping, and friendly support.</p>
+        <div class="socials">
+          <a href="#" aria-label="Twitter"><i class="fab fa-x-twitter"></i></a>
+          <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+        </div>
+      </div>
+      <div>
+        <h4 class="footer-title">Shop</h4>
+        <ul class="footer-links">
+          <li><a href="{% url 'product_list' %}">All Products</a></li>
+          <li><a href="{% url 'product_list' %}?cat=">Categories</a></li>
+          <li><a class="btn btn-secondary nav-btn" href="{% url 'cart_detail' %}">
+  <i class="fa-solid fa-cart-shopping"></i>
+  Cart (<span id="cart-count">{{ request.session.cart|length|default:0 }}</span>)
+</a>
+        </li>
+          {% if user.is_authenticated %}
+            <li><a href="{% url 'my_orders' %}">My Orders</a></li>
+          {% endif %}
+        </ul>
+      </div>
+      <div>
+        <h4 class="footer-title">Support</h4>
+        <ul class="footer-links">
+          <li><a href="{% url 'contact' %}">Contact Us</a></li>
+          <li><a href="#">Shipping & Returns</a></li>
+          <li><a href="#">Terms & Privacy</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="footer-title">Stay in the loop</h4>
+        <form class="newsletter" onsubmit="event.preventDefault(); window.dispatchEvent(new CustomEvent('toast',{detail:{level:'success',text:'Subscribed! 💌'}})); this.reset();">
+          <input type="email" required placeholder="you@email.com" />
+          <button class="btn btn-primary" type="submit">Subscribe</button>
+        </form>
+      </div>
+    </div>
+
+    <p class="muted small" style="margin-top:12px;">
+      © {% now "Y" %} AnimeStore — Built with Django
+    </p>
+  </footer>
+</body>
+</html>

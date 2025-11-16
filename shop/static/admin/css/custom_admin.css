@@ -1,0 +1,20 @@
+/* custom_admin.css */
+fieldset.module {
+  background: #f9f9f9;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+}
+
+table#result_list td.field-image_preview img {
+  transition: transform 0.2s ease;
+}
+table#result_list td.field-image_preview img:hover {
+  transform: scale(1.2);
+}
+
+.button {
+  background: #007bff !important;
+  color: #fff !important;
+  border-radius: 5px;
+  padding: 5px 10px;
+}

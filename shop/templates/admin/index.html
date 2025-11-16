@@ -1,0 +1,95 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static log %}
+
+{% block content %}
+<div class="container-fluid p-4">
+  <h2 class="mb-4">📊 Anime Store Overview</h2>
+
+  <!-- DASHBOARD CARDS -->
+  <div class="d-flex flex-wrap gap-3 mb-4">
+    <div style="flex:1; min-width:250px; background:#28a745; color:white; padding:20px; border-radius:10px;">
+      <h5>Total Products</h5><h2>{{ total_products }}</h2>
+    </div>
+    <div style="flex:1; min-width:250px; background:#17a2b8; color:white; padding:20px; border-radius:10px;">
+      <h5>Total Categories</h5><h2>{{ total_categories }}</h2>
+    </div>
+    <div style="flex:1; min-width:250px; background:#ffc107; color:white; padding:20px; border-radius:10px;">
+      <h5>Total Orders</h5><h2>{{ total_orders }}</h2>
+    </div>
+    <div style="flex:1; min-width:250px; background:#dc3545; color:white; padding:20px; border-radius:10px;">
+      <h5>Unread Messages</h5><h2>{{ unread_messages }}</h2>
+    </div>
+  </div>
+
+  <!-- CHART -->
+  <div class="card p-3 mb-4 shadow-sm">
+    <h4>📈 Orders in the Last 7 Days</h4>
+    <canvas id="ordersChart"></canvas>
+  </div>
+
+  <!-- RECENT ORDERS -->
+  <div class="card p-3 mb-4 shadow-sm">
+    <h4>🛒 Recent Orders</h4>
+    {% if recent_orders %}
+    <table class="table table-striped">
+      <thead><tr><th>User</th><th>Product</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody>
+        {% for order in recent_orders %}
+        <tr>
+          <td>{{ order.user.username }}</td>
+          <td>{{ order.product.name }}</td>
+          <td>{{ order.status }}</td>
+          <td>{{ order.created_at|date:"Y-m-d" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p>No recent orders.</p>
+    {% endif %}
+  </div>
+
+  <!-- RECENT ACTIONS -->
+  <div class="card p-3 shadow-sm">
+    <h4>🕒 Recent Actions</h4>
+    {% get_admin_log 4 as admin_log %}
+    {% if not admin_log %}
+      <p>No recent actions available.</p>
+    {% else %}
+      <ul style="list-style:none; padding-left:0;">
+        {% for entry in admin_log %}
+        <li style="background:#fff; border-radius:8px; padding:10px; margin-bottom:10px; box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+          <strong>{{ entry.user }}</strong> – {{ entry.object_repr }}<br>
+          {% if entry.change_message %}
+            <small>{{ entry.change_message|safe }}</small><br>
+          {% endif %}
+          <span style="color:#777;">{{ entry.action_time|timesince }} ago</span>
+        </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+</div>
+
+<!-- CHART.JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const ctx = document.getElementById('ordersChart').getContext('2d');
+  const data = {
+    labels: {{ chart_labels|safe }},
+    datasets: [{
+      label: 'Orders',
+      data: {{ chart_values|safe }},
+      borderColor: '#007bff',
+      backgroundColor: 'rgba(0, 123, 255, 0.2)',
+      fill: true,
+      tension: 0.3
+    }]
+  };
+  new Chart(ctx, {
+    type: 'line',
+    data: data,
+    options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true } } }
+  });
+</script>
+{% endblock %}
